@@ -3,7 +3,7 @@
 ## Prepare a release
 
 1. Review the source code, application manifest, icons, build script and [GitHub Actions workflow](.github/workflows/build.yml).
-2. Update the assembly, file and product versions in `AssemblyInfo.cs`. Use the same version for the release tag, prefixed with `v`.
+2. Update the assembly, file and product versions in [src/AssemblyInfo.cs](src/AssemblyInfo.cs). Use the same version for the release tag, prefixed with `v`.
 3. Run `build.cmd` on Windows. On a compatible NVIDIA PC, test blocking and removing a test app. Restart the affected app after each change, verify recording behavior and confirm that other exclusions remain intact.
 4. Push the reviewed changes to `main`. Wait for [Build Windows x64](https://github.com/JoaoDoin/Instant-Replay-Disabler/actions) to succeed. Confirm the commit matches the one you intend to tag.
 

@@ -1,4 +1,4 @@
-<img src="Replay.png" width="80" height="80" alt="">
+<img src="assets/Replay.png" width="80" height="80" alt="">
 
 # Instant Replay Disabler
 
@@ -28,6 +28,8 @@ The utility uses [NVIDIA's driver settings API](https://docs.nvidia.com/nvapi/gr
 **Before deleting this utility**, remove any blocks you want to undo. Exclusions stay in the driver after you delete the executable. A clean driver installation may erase them.
 
 ## Build on Windows
+
+The application source and manifest live in [src](src/). The [assets](assets/) folder contains the Windows icon and README image. Run the icon generator in [tools](tools/) from the project root to regenerate both files. The [integration test](tests/Check.cs) uses a temporary NVIDIA driver session.
 
 Download and extract the source code. Close any running copy of the utility in the project folder, then run this command from that folder in PowerShell or Command Prompt.
 
