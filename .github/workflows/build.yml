@@ -17,24 +17,24 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Compilar o aplicativo
+      - name: Build the app
         shell: cmd
         run: call build.cmd
 
-      - name: Conferir o executável e gerar SHA-256
+      - name: Verify the executable and generate SHA-256
         shell: powershell
         run: |
           $file = Get-Item -LiteralPath .\InstantReplayDisabler.exe
           $info = $file.VersionInfo
           if ($info.ProductName -ne 'Instant Replay Disabler' -or !$info.ProductVersion) {
-            throw 'Metadados de produto ausentes ou inválidos.'
+            throw 'Missing or invalid product metadata.'
           }
           $assembly = [Reflection.AssemblyName]::GetAssemblyName($file.FullName)
-          if ($assembly.ProcessorArchitecture -ne 'Amd64') { throw 'Arquitetura inesperada.' }
+          if ($assembly.ProcessorArchitecture -ne 'Amd64') { throw 'Unexpected processor architecture.' }
           $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
           "$hash  $($file.Name)" | Set-Content -Encoding ascii SHA256SUMS.txt
 
-      - name: Disponibilizar pacote sem assinatura
+      - name: Upload unsigned package
         id: artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
