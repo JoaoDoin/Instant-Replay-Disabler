@@ -4,6 +4,8 @@
 
 Choose which games and apps NVIDIA Instant Replay should ignore. The utility saves exclusions in an NVIDIA driver profile, so you can close it after making changes.
 
+<img src="assets/InstantReplayDisabler.png" width="800" alt="Instant Replay Disabler showing the Block app button, search field and three example exclusions with Remove buttons">
+
 **Windows x64 · English · [MIT license](LICENSE)**
 
 [Download the latest release](https://github.com/JoaoDoin/Instant-Replay-Disabler/releases/latest)
