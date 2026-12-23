@@ -100,18 +100,18 @@ class ReplayWindow:Window {
         WindowStartupLocation=WindowStartupLocation.CenterScreen;Background=ColorOf("11151B");FontFamily=new FontFamily("Segoe UI");
         var main=new DockPanel{Margin=new Thickness(30,26,30,22)};Content=main;
         var top=new StackPanel(); DockPanel.SetDock(top,Dock.Top);main.Children.Add(top);
-        top.Children.Add(Label("NVIDIA    /    PERFIS DO DRIVER",12,Accent,true));
-        var title=Pair(Label("Instant Replay",32,White,true),ActionButton("＋  Bloquear aplicativo",Add,true));
+        top.Children.Add(Label("NVIDIA    /    DRIVER PROFILES",12,Accent,true));
+        var title=Pair(Label("Instant Replay",32,White,true),ActionButton("＋  Block app",Add,true));
         title.Margin=new Thickness(0,6,0,7);top.Children.Add(title);
-        top.Children.Add(Label("Bloqueie o replay em jogos e aplicativos. Ao remover um bloqueio, volta a valer a configuração do driver.",14,Muted));
-        var section=Pair(Label("Bloqueios personalizados",18,White,true),count);
+        top.Children.Add(Label("Block Instant Replay for specific games and apps. Remove an app to restore its default behavior.",14,Muted));
+        var section=Pair(Label("Blocked apps",18,White,true),count);
         section.Margin=new Thickness(0,28,0,12);top.Children.Add(section);
         filter.Background=Brushes.Transparent;filter.BorderThickness=new Thickness(0);filter.Foreground=ColorOf(White);
         filter.CaretBrush=ColorOf(Accent);filter.FontSize=15;filter.VerticalContentAlignment=VerticalAlignment.Center;
         filter.TextChanged+=delegate{Render();};
-        var search=new DockPanel();search.Children.Add(Label("Buscar   ",14,Muted));search.Children.Add(filter);
+        var search=new DockPanel();search.Children.Add(Label("Search   ",14,Muted));search.Children.Add(filter);
         var field=Box(search,"202630",10);field.Margin=new Thickness(0,0,10,0);
-        var bar=Pair(field,ActionButton("Atualizar",delegate{RefreshList();}));bar.Margin=new Thickness(0,0,0,16);top.Children.Add(bar);
+        var bar=Pair(field,ActionButton("Refresh",delegate{RefreshList();}));bar.Margin=new Thickness(0,0,0,16);top.Children.Add(bar);
         status.Margin=new Thickness(0,16,0,0);DockPanel.SetDock(status,Dock.Bottom);main.Children.Add(status);
         main.Children.Add(new ScrollViewer{Content=rows,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
         Loaded+=delegate{RefreshList();};
@@ -136,51 +136,51 @@ class ReplayWindow:Window {
             data.Children.Add(icon);
             data.Children.Add(Label(names,16,White,true));
             Rule current=rule;
-            var item=Box(Pair(data,ActionButton("Remover",delegate{Remove(current);})),"1D232C",17);
+            var item=Box(Pair(data,ActionButton("Remove",delegate{Remove(current);})),"1D232C",17);
             item.Margin=new Thickness(0,0,0,9);rows.Children.Add(item);
         }
-        count.Text=rows.Children.Count+" de "+rules.Count;
-        if(rows.Children.Count==0)rows.Children.Add(Box(Label(rules.Count==0?"Nenhum bloqueio na lista.":"Nenhum resultado para essa busca.",15,Muted),"1D232C",22));
+        count.Text=rows.Children.Count+" of "+rules.Count;
+        if(rows.Children.Count==0)rows.Children.Add(Box(Label(rules.Count==0?"No apps blocked yet.":"No matching apps.",15,Muted),"1D232C",22));
     }
     void Error(Exception ex){
-        status.Text="Não foi possível concluir a operação.";
-        MessageBox.Show(this,ex is DllNotFoundException?"Driver NVIDIA de 64 bits não encontrado.":ex.Message,Title,MessageBoxButton.OK,MessageBoxImage.Warning);
+        status.Text="Could not complete the operation.";
+        MessageBox.Show(this,ex is DllNotFoundException?"The 64-bit NVIDIA driver could not be found.":ex.Message,Title,MessageBoxButton.OK,MessageBoxImage.Warning);
     }
-    void RefreshList(string note="Lista atualizada. As regras usam a opção 0x809D5F60 do driver."){
+    void RefreshList(string note="List updated. Rules use NVIDIA driver setting 0x809D5F60."){
         try{using(var driver=new Driver())rules=driver.List();AppIcons.RetryMissing();Render();status.Text=note;}
-        catch(Exception e){rows.Children.Clear();rules.Clear();count.Text="Indisponível";Error(e);}
+        catch(Exception e){rows.Children.Clear();rules.Clear();count.Text="Unavailable";Error(e);}
     }
     bool Confirm(string message){
-        var dialog=new Window{Title="Confirmar alteração",Owner=this,Width=520,SizeToContent=SizeToContent.Height,
+        var dialog=new Window{Title="Confirm change",Owner=this,Width=520,SizeToContent=SizeToContent.Height,
             WindowStartupLocation=WindowStartupLocation.CenterOwner,ResizeMode=ResizeMode.NoResize,Background=Background};
         var stack=new StackPanel{Margin=new Thickness(24)};
         stack.Children.Add(new ScrollViewer{Content=Label(message,15,White),MaxHeight=280,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
         var buttons=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right,Margin=new Thickness(0,24,0,0)};
-        var cancel=ActionButton("Cancelar",delegate{dialog.DialogResult=false;});cancel.IsCancel=true;cancel.Margin=new Thickness(0,0,12,0);
-        buttons.Children.Add(cancel);buttons.Children.Add(ActionButton("Aplicar",delegate{dialog.DialogResult=true;},true));
+        var cancel=ActionButton("Cancel",delegate{dialog.DialogResult=false;});cancel.IsCancel=true;cancel.Margin=new Thickness(0,0,12,0);
+        buttons.Children.Add(cancel);buttons.Children.Add(ActionButton("Apply",delegate{dialog.DialogResult=true;},true));
         stack.Children.Add(buttons);dialog.Content=stack;return dialog.ShowDialog()==true;
     }
-    const string RestartNotice="\n\nSe o aplicativo estiver aberto, será necessário reiniciá-lo para que a alteração tenha efeito.";
+    const string RestartNotice="\n\nIf the app is running, restart it for the change to take effect.";
     void Add(object sender,RoutedEventArgs args){
-        var file=new OpenFileDialog{Filter="Aplicativos (*.exe)|*.exe",Title="Escolha o executável do jogo ou aplicativo"};
+        var file=new OpenFileDialog{Filter="Applications (*.exe)|*.exe",Title="Select a game or app executable"};
         if(file.ShowDialog(this)!=true)return;
         try{
             string preview;
             using(var driver=new Driver())preview=driver.PrepareBlock(file.FileName);
-            if(!Confirm("Deseja incluir "+file.SafeFileName+" na lista de bloqueios do Instant Replay?"+RestartNotice))return;
+            if(!Confirm("Block Instant Replay for "+file.SafeFileName+"?"+RestartNotice))return;
             using(var driver=new Driver()){
-                if(driver.PrepareBlock(file.FileName)!=preview)throw new Exception("O perfil mudou. Tente novamente.");
+                if(driver.PrepareBlock(file.FileName)!=preview)throw new Exception("The profile has changed. Please try again.");
                 driver.Save();
             }
             AppIcons.Remember(file.FileName);
-            filter.Clear();RefreshList("Regra salva. Reabra o aplicativo para testar o replay.");
+            filter.Clear();RefreshList("App blocked. Restart the app if it is running.");
         }catch(Exception e){Error(e);}
     }
     void Remove(Rule rule){
-        if(!Confirm("Deseja remover "+rule.App+" da lista de bloqueios do Instant Replay?"+RestartNotice))return;
+        if(!Confirm("Remove "+rule.App+" from the Instant Replay block list?"+RestartNotice))return;
         try{
             using(var driver=new Driver()){driver.PrepareRemove(rule);driver.Save();}
-            RefreshList("Bloqueio removido. Se "+rule.App+" estiver aberto, reinicie-o para aplicar a alteração.");
+            RefreshList("Block removed. If "+rule.App+" is running, restart it for the change to take effect.");
         }catch(Exception e){Error(e);}
     }
     [STAThread] public static void Main(){new Application().Run(new ReplayWindow());}

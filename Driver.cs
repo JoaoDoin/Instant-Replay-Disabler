@@ -50,16 +50,16 @@ public unsafe sealed class Driver : IDisposable {
     delegate int Set(P s,P p,ref Setting data);
     static T Api<T>(uint id) where T:class {
         P ptr=Query(id);
-        if(ptr==P.Zero)throw new Exception("Função indisponível no driver NVIDIA.");
+        if(ptr==P.Zero)throw new Exception("The NVIDIA driver does not support this function.");
         return (T)(object)Marshal.GetDelegateForFunctionPointer(ptr,typeof(T));
     }
     static void Check(int code){
-        if(code!=0)throw new Exception("NVAPI retornou "+code+". "+(code==-137?"Tente executar como administrador.":"Verifique o driver NVIDIA e atualize a lista."));
+        if(code!=0)throw new Exception("NVAPI returned error "+code+". "+(code==-137?"Try running as administrator.":"Check your NVIDIA driver and refresh the list."));
     }
     P s;
     static uint V(int size){return 65536u+(uint)size;}
     public Driver(){
-        if(sizeof(Setting)!=12320 || sizeof(Profile)!=4116 || sizeof(App)!=12296)throw new Exception("Layout NVAPI inválido.");
+        if(sizeof(Setting)!=12320 || sizeof(Profile)!=4116 || sizeof(App)!=12296)throw new Exception("Invalid NVAPI structure layout.");
         Check(Api<Init>(0x0150e828)());
         try{Check(Api<Create>(0x0694d52e)(out s));Check(Api<Session>(0x375dbd6b)(s));}
         catch{Dispose();throw;}
@@ -79,7 +79,7 @@ public unsafe sealed class Driver : IDisposable {
         int code=Api<Get>(0x73bf8338)(s,p,Id,ref data);
         if(code==-160)return new Setting{location=1};
         Check(code);
-        if(data.type!=0)throw new Exception("O driver usa um tipo incompatível para esta opção.");
+        if(data.type!=0)throw new Exception("The driver uses an unsupported data type for this setting.");
         return data;
     }
     static bool Local(Setting v){return v.location==0 && v.builtin==0;}
@@ -90,7 +90,7 @@ public unsafe sealed class Driver : IDisposable {
             App a=new App{version=V(sizeof(App))};
             uint n=1;
             Check(Api<EnumApp>(0x7fa2173a)(s,p,i,ref n,ref a));
-            if(n!=1)throw new Exception("Lista de aplicativos incompleta.");
+            if(n!=1)throw new Exception("The driver returned an incomplete app list.");
             apps.Add(a);
         }
         return apps;
@@ -99,7 +99,7 @@ public unsafe sealed class Driver : IDisposable {
         Profile info=Read(p);
         var apps=Applications(p,info);
         if(info.builtin!=0 || info.settings!=1 || !Blocked(Value(p)) || apps.Exists(a=>a.builtin!=0))
-            throw new Exception("O perfil "+Shared+" não contém exclusivamente a regra esperada. Confira as opções no Profile Inspector. Nenhuma alteração foi salva.");
+            throw new Exception("The profile "+Shared+" does not match the expected settings. Check it in NVIDIA Profile Inspector. No changes were saved.");
         return apps;
     }
     public List<Rule> List(){
@@ -108,7 +108,7 @@ public unsafe sealed class Driver : IDisposable {
         return SharedApps(p).ConvertAll(a=>new Rule{App=a.Name});
     }
     static void Copy(string text,char* dst){
-        if(text.Length>=2048)throw new Exception("Nome longo demais.");
+        if(text.Length>=2048)throw new Exception("The name is too long.");
         for(int i=0;i<text.Length;i++)dst[i]=text[i];
     }
     P Locate(string name){
@@ -130,14 +130,14 @@ public unsafe sealed class Driver : IDisposable {
     }
     public string PrepareBlock(string path){
         string exe=Path.GetFileName(path).ToLowerInvariant();
-        if(!exe.EndsWith(".exe")||exe.Length<=4)throw new Exception("Selecione um arquivo .exe.");
+        if(!exe.EndsWith(".exe")||exe.Length<=4)throw new Exception("Select an .exe file.");
         P owner=FindExe(path);
         if(owner==P.Zero)owner=FindExe(exe);
         if(owner!=P.Zero){
             string profile=Read(owner).Name;
             if(string.Equals(profile,Shared,StringComparison.OrdinalIgnoreCase))
-                throw new Exception(exe+" já está na lista de bloqueios.");
-            throw new Exception(exe+" já pertence ao perfil “"+profile+"”. Para preservar as configurações desse perfil, o aplicativo não foi movido.");
+                throw new Exception(exe+" is already blocked.");
+            throw new Exception(exe+" already belongs to the profile “"+profile+"”. The app was left in place to preserve its settings.");
         }
         P p=Locate(Shared);
         bool create=p==P.Zero;
@@ -152,14 +152,14 @@ public unsafe sealed class Driver : IDisposable {
         Copy(exe,app.name);
         Check(Api<AddApp>(0x4347a9de)(s,p,ref app));
         if(!SharedApps(p).Exists(a=>a.Name.Equals(exe,StringComparison.OrdinalIgnoreCase)))
-            throw new Exception("O driver não confirmou a inclusão.");
-        return (create?"Criar o perfil "+Shared+" e adicionar "+exe:"Adicionar "+exe+" ao perfil "+Shared)+
-            "?\n\nA regra vale para todos os arquivos com esse nome.";
+            throw new Exception("The driver did not confirm that the app was added.");
+        return (create?"Create profile "+Shared+" and add "+exe:"Add "+exe+" to profile "+Shared)+
+            "?\n\nThis rule applies to all files with the same name.";
     }
     public void PrepareRemove(Rule rule){
         P p=Locate(Shared);
         if(p==P.Zero || !SharedApps(p).Exists(a=>a.Name==rule.App))
-            throw new Exception("O perfil mudou. Atualize a lista.");
+            throw new Exception("The profile has changed. Refresh the list.");
         char* name=stackalloc char[2048];
         Copy(rule.App,name);
         name[rule.App.Length]='\0';

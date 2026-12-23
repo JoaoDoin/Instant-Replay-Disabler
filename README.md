@@ -2,55 +2,63 @@
 
 # Instant Replay Disabler
 
-Escolha quais jogos e aplicativos o Instant Replay da NVIDIA deve ignorar. O programa edita um perfil do driver e pode ser fechado depois que você salvar a alteração.
+Choose which games and apps NVIDIA Instant Replay should ignore. The utility saves exclusions in an NVIDIA driver profile, so you can close it after making changes.
 
-**Windows x64 · Interface em português · [Licença MIT](LICENSE)**
+**Windows x64 · English · [MIT license](LICENSE)**
 
-## Como usar
+[Download the latest release](https://github.com/JoaoDoin/Instant-Replay-Disabler/releases/latest)
 
-1. Na seção **Releases** do repositório, escolha uma versão publicada e baixe o pacote para Windows x64. Se ainda não houver uma versão, siga as instruções de compilação abaixo.
-2. Extraia o pacote e abra `InstantReplayDisabler.exe`. O Windows pede permissão de administrador para que o programa possa alterar os perfis do driver.
-3. Clique em **Bloquear aplicativo**, selecione o arquivo `.exe` do jogo ou aplicativo e confirme. Se o programa estiver aberto, reinicie-o.
-4. Para desfazer o bloqueio, clique em **Remover** ao lado do executável e reinicie o aplicativo afetado. Para gravar, o Instant Replay também precisa estar ativado no NVIDIA App.
+## Getting started
 
-A regra vale pelo **nome do executável**. Duas cópias de `jogo.exe` em pastas diferentes podem ser afetadas pela mesma regra. Se o driver identificar que um executável já pertence a outro perfil, o app preserva esse vínculo e avisa sobre o conflito.
+1. Download **InstantReplayDisabler.exe** from the release assets. Windows may warn you because the executable is unsigned.
+2. Run the utility as administrator. It needs elevated access to update NVIDIA driver profiles.
+3. Click **Block app**, select the game's or app's executable and confirm. If the app is running, restart it.
+4. To undo a block, click **Remove** next to the executable and restart the affected app. Instant Replay must be enabled in the NVIDIA App for recording to resume.
 
-## Requisitos e limites
+**Rules match filenames.** Two copies of `game.exe` in different folders can both be affected. If the driver reports that an executable belongs to another profile, the utility leaves that profile intact and shows a warning.
 
-- Windows 10 ou 11 x64 com .NET Framework 4.8 ou posterior da linha 4.x.
-- GPU NVIDIA compatível, driver com NVAPI de 64 bits e NVIDIA App com Instant Replay.
-- Não é necessário instalar o NVIDIA Profile Inspector.
+## Requirements and limitations
 
-O app usa a [API de perfis do driver NVIDIA](https://docs.nvidia.com/nvapi/group__drsapi.html) para associar os executáveis ao perfil compartilhado `_DISABLE_INSTANT_REPLAY`. A opção DWORD `0x809D5F60` recebe o valor `0x10000000`. O efeito dessa opção é um comportamento não documentado e pode variar conforme o driver. Teste o resultado antes de confiar no bloqueio. Ele não impede a gravação por outros programas.
+- Windows 10 or 11 x64 with .NET Framework 4.8 or later in the 4.x series.
+- A compatible NVIDIA GPU, a 64-bit driver with NVAPI, and Instant Replay in the NVIDIA App.
+- NVIDIA Profile Inspector is optional.
 
-**Antes de excluir o utilitário**, remova os bloqueios que quiser desfazer. A lista fica no driver e sobrevive à exclusão do executável. Uma instalação limpa do driver pode apagá-la.
+The utility uses [NVIDIA's driver settings API](https://docs.nvidia.com/nvapi/group__drsapi.html) to associate executables with the shared `_DISABLE_INSTANT_REPLAY` profile. It sets DWORD `0x809D5F60` to `0x10000000`. The effect of this setting is undocumented and may vary by driver version. Test recording after each change. Other recording software can still capture the app.
 
-## Compilar no Windows
+**Before deleting this utility**, remove any blocks you want to undo. Exclusions stay in the driver after you delete the executable. A clean driver installation may erase them.
 
-Baixe o código-fonte, extraia os arquivos e execute na pasta do projeto, pelo PowerShell ou Prompt de Comando:
+## Build on Windows
+
+Download and extract the source code. Close any running copy of the utility in the project folder, then run this command from that folder in PowerShell or Command Prompt.
 
 ```powershell
 .\build.cmd
 ```
 
-O script chama o compilador C# do .NET Framework de 64 bits e gera `InstantReplayDisabler.exe` na raiz. Feche a cópia anterior antes de recompilar. A compilação não exige GPU NVIDIA, Visual Studio nem pacotes NuGet.
+The script uses the 64-bit .NET Framework C# compiler to create `InstantReplayDisabler.exe` in the project root. You can build without an NVIDIA GPU, Visual Studio or NuGet packages.
 
-O [GitHub Actions](.github/workflows/build.yml) compila em cada push, pull request e execução manual. Em **Actions → Build Windows x64**, abra uma execução concluída e baixe o artefato **InstantReplayDisabler-win-x64-unsigned**. Ele contém o executável sem assinatura, a licença e o arquivo `SHA256SUMS.txt`. Para conferir o hash após extrair o pacote, compare o resultado abaixo com o valor nesse arquivo.
+[GitHub Actions](.github/workflows/build.yml) builds on pushes, pull requests and manual runs. Open **Actions → Build Windows x64**, choose a successful run and download **InstantReplayDisabler-win-x64-unsigned**. The archive includes the unsigned executable, the license and `SHA256SUMS.txt`.
+
+To verify a download, compare the following command's output with the hash in `SHA256SUMS.txt` from the same build.
 
 ```powershell
 Get-FileHash .\InstantReplayDisabler.exe -Algorithm SHA256
 ```
 
-## Privacidade
+## Privacy
 
-O aplicativo não envia telemetria nem faz uploads. Ele consulta as pastas de instalação registradas no Windows e guarda os caminhos dos executáveis selecionados em `HKEY_CURRENT_USER\Software\InstantReplayDisabler\Executables` para localizar os ícones. Remover um bloqueio não apaga esse histórico de caminhos. O NVIDIA App e o driver são produtos separados, sujeitos à [política de privacidade da NVIDIA](https://www.nvidia.com/en-us/about-nvidia/privacy-policy/).
+<a id="privacidade"></a>
+
+The utility sends no telemetry and uploads no files. It reads Windows installation records to find app icons and stores the paths of selected executables under `HKEY_CURRENT_USER\Software\InstantReplayDisabler\Executables`. Removing an exclusion leaves its cached path in the registry. The NVIDIA App and driver are separate products covered by [NVIDIA's privacy policy](https://www.nvidia.com/en-us/about-nvidia/privacy-policy/).
 
 ## Code signing policy
 
-**Os builds atuais não têm assinatura digital.** A integração com a [SignPath Foundation](https://signpath.org/) está planejada e depende de aprovação. O proprietário do repositório é o responsável pela manutenção, pela revisão de contribuições externas e pela aprovação das versões. A política prevista exige revisão das alterações no código e na automação, compilação a partir de uma tag revisada no GitHub Actions e aprovação manual de cada solicitação de assinatura.
+**Current builds are unsigned.** The project has applied to the [SignPath Foundation](https://signpath.org/) for code signing. Approval is pending.
 
-Consulte o [guia de publicação](RELEASING.md) para preparar uma versão.
+[JoaoDoin](https://github.com/JoaoDoin) maintains the project, reviews external contributions and approves releases. The planned signing process requires a review of code and build changes, a GitHub Actions build from a reviewed tag and manual approval of each signing request.
 
-## Licença
+See the [release guide](RELEASING.md) for publishing instructions.
 
-Distribuído sob a [licença MIT](LICENSE). Projeto independente, sem afiliação à NVIDIA.
+## License
+
+Released under the [MIT license](LICENSE). This independent project is not affiliated with NVIDIA.

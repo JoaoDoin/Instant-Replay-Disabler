@@ -1,36 +1,26 @@
-# Publicar uma versão
+# Release guide
 
-## Primeira publicação no GitHub
+## Prepare a release
 
-Crie um repositório público vazio, sem gerar outro README ou licença. Com o Git instalado, abra a pasta que contém este arquivo e execute:
+1. Review the source code, application manifest, icons, build script and [GitHub Actions workflow](.github/workflows/build.yml).
+2. Update the assembly, file and product versions in `AssemblyInfo.cs`. Use the same version for the release tag, prefixed with `v`.
+3. Run `build.cmd` on Windows. On a compatible NVIDIA PC, test blocking and removing a test app. Restart the affected app after each change, verify recording behavior and confirm that other exclusions remain intact.
+4. Push the reviewed changes to `main`. Wait for [Build Windows x64](https://github.com/JoaoDoin/Instant-Replay-Disabler/actions) to succeed. Confirm the commit matches the one you intend to tag.
 
-```powershell
-git init -b main
-git add .
-git status --short
-```
+## Publish an unsigned release
 
-Confira a lista antes do commit. Inclua a pasta oculta `.github` e os arquivos `.gitignore` e `.gitattributes`. Não inclua executáveis, backups, arquivos ZIP, certificados ou credenciais. Substitua SEU-USUARIO pelo nome da conta ou organização e ajuste o nome do repositório se necessário.
+1. Download the **InstantReplayDisabler-win-x64-unsigned** artifact from the reviewed commit or its tag. Extract it and compare the result of `Get-FileHash .\InstantReplayDisabler.exe -Algorithm SHA256` with `SHA256SUMS.txt`.
+2. In GitHub Releases, create or select the version tag on that exact commit. Attach `InstantReplayDisabler.exe` and its matching `SHA256SUMS.txt`. The binary contains the MIT license as an embedded resource.
+3. Summarize changes, requirements, limitations and testing. State that the binary is unsigned and link to the [Code signing policy](https://github.com/JoaoDoin/Instant-Replay-Disabler#code-signing-policy). Use a pre-release for builds intended for testing.
+4. Verify the public download links and the SHA-256 digest after publication. Keep older release assets unchanged.
 
-```powershell
-git commit -m "Preparar Instant Replay Disabler para Windows x64"
-git remote add origin https://github.com/SEU-USUARIO/Instant-Replay-Disabler.git
-git push -u origin main
-```
+## SignPath Foundation
 
-## Gerar a versão inicial sem assinatura
+The project has applied to the [SignPath Foundation](https://signpath.org/). The current workflow builds unsigned artifacts only. It does not submit signing requests or publish releases.
 
-1. Revise o código, o manifesto, o ícone, o script de compilação e o workflow. Confira a versão em `AssemblyInfo.cs`. O projeto começa em `0.1.0`.
-2. Aguarde a compilação de `main`. Confira o resultado em **Actions → Build Windows x64**. No commit revisado, execute `git tag v0.1.0` e `git push origin v0.1.0`. Aguarde a compilação da tag.
-3. Baixe o artefato **InstantReplayDisabler-win-x64-unsigned** da tag. Confira o SHA-256 e teste o bloqueio e a remoção com um aplicativo de teste em um PC com NVIDIA. Reinicie o aplicativo após cada operação, verifique o resultado da gravação e confira se as demais entradas foram preservadas.
-4. Em **Releases**, escolha a tag existente e anexe o ZIP do artefato. Informe os requisitos, o estado da assinatura e o resultado dos testes. Para a primeira versão, marque como pré-lançamento até validar a compatibilidade.
-5. Nas notas, inclua um link com o título **Code signing policy**. Copie o endereço da seção correspondente no README público da tag. Não apresente a versão como assinada.
+After approval, review the [program terms](https://signpath.org/terms) and [SignPath documentation](https://signpath.io/documentation/).
 
-## Solicitar a SignPath Foundation
-
-- Confira os [termos vigentes](https://signpath.org/terms). Mantenha o projeto público, ativo, documentado e com uma versão já publicada. O aceite depende da avaliação da fundação.
-- Identifique na política do README as contas ou equipes que realmente mantêm, revisam e aprovam o projeto. Confira as declarações de privacidade e os requisitos de acesso e revisão antes de [solicitar a inscrição](https://signpath.org/apply).
-- Após a aprovação, siga a [documentação da SignPath](https://signpath.io/documentation/) para vincular o repositório e configurar a origem confiável. Restrinja o artefato ao executável do produto **Instant Replay Disabler** e valide sua versão. Configure os responsáveis por aprovar cada assinatura.
-- Adicione a etapa de assinatura somente para versões revisadas. Use o ID do artefato da etapa `artifact` do workflow. Mantenha credenciais em segredos de um ambiente protegido do GitHub e fora de builds de pull requests. O workflow atual não solicita assinaturas nem publica releases.
-- Quando o serviço estiver ativo, atualize o README e as páginas de download com a atribuição exigida pela fundação e a política de assinatura efetiva. Diferencie versões assinadas das anteriores.
-- Confira o arquivo devolvido com `Get-AuthenticodeSignature .\InstantReplayDisabler.exe`. Verifique o status, o signatário e o carimbo de tempo. Gere um novo SHA-256 **após** a assinatura, pois o arquivo terá mudado. Distribua o binário assinado acompanhado da licença e do novo hash.
+- Connect the repository as a trusted build source. Restrict artifacts to the Instant Replay Disabler executable and enforce product name and version metadata.
+- Submit signing requests only for reviewed release tags. Use the artifact ID from the workflow's `artifact` step. Keep credentials in a protected GitHub environment and out of pull request builds. Require manual approval for each signing request.
+- Update the README and download pages with the required attribution, team roles and active signing policy. Clearly identify which versions are signed.
+- Check the signed file with `Get-AuthenticodeSignature .\InstantReplayDisabler.exe`. Verify the status, signer and timestamp. Generate a fresh SHA-256 checksum after signing, then publish the signed binary with its license and matching checksum.
